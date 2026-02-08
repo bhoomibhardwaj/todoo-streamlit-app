@@ -8,34 +8,29 @@ st.set_page_config(
     layout="centered"
 )
 
-# ---------------- CSS (FONT ENHANCEMENT ONLY) ----------------
+# ---------------- CSS (FONTS + ANIMATIONS + CARDS) ----------------
 st.markdown("""
 <style>
-
-/* Stylish Google Fonts */
+/* Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Playfair+Display:wght@600&display=swap');
 
-/* Full screen background */
+/* Full background */
 html, body, [class*="stApp"] {
     background-color: #f3e8ff;
     font-family: 'Poppins', sans-serif;
 }
 
-.main {
-    background-color: #f3e8ff;
-}
-
-/* Main title – classy & bold */
+/* Main title */
 h1 {
     font-family: 'Playfair Display', serif;
-    color: #6d28d9;
+    color: #d946ef;
     text-align: center;
     font-weight: 600;
     letter-spacing: 0.5px;
     animation: fadeDown 0.8s ease;
 }
 
-/* Caption */
+/* Subtitle */
 p {
     text-align: center;
     color: #6b7280;
@@ -44,26 +39,35 @@ p {
     animation: fadeDown 1s ease;
 }
 
-/* Task card */
+/* Outer card for all tasks */
+.outer-card {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 12px 25px rgba(109,40,217,0.15);
+    margin-bottom: 25px;
+    animation: fadeUp 0.5s ease;
+}
+
+/* Individual task card */
 .task {
-    background: #ffffff;
+    background: #f9f7ff;
     padding: 14px 18px;
     border-radius: 16px;
     margin-bottom: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 8px 20px rgba(109,40,217,0.15);
+    box-shadow: 0 6px 15px rgba(109,40,217,0.08);
     animation: fadeUp 0.5s ease;
     transition: transform 0.25s ease, box-shadow 0.25s ease;
     font-weight: 500;
     letter-spacing: 0.2px;
 }
 
-/* Hover animation */
 .task:hover {
     transform: translateY(-4px);
-    box-shadow: 0 14px 28px rgba(109,40,217,0.25);
+    box-shadow: 0 12px 25px rgba(109,40,217,0.2);
 }
 
 /* Done task */
@@ -78,7 +82,7 @@ p {
 .badge-medium { color: #ca8a04; font-weight: 600; }
 .badge-low { color: #16a34a; font-weight: 600; }
 
-/* Buttons */
+/* Button animation */
 button {
     font-family: 'Poppins', sans-serif !important;
     font-weight: 500 !important;
@@ -98,7 +102,6 @@ button:hover {
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -118,10 +121,9 @@ conn.commit()
 
 # ---------------- TITLE ----------------
 st.markdown(
-    "<h1 style='color:#d946ef; font-family: \"Playfair Display\", serif; text-align:center;'>My To-Do App</h1>",
+    "<h1 style='color:#d946ef; font-family: \"Playfair Display\", serif;'>My To-Do App</h1>",
     unsafe_allow_html=True
 )
-
 st.caption("Organize your day with clarity")
 
 # ---------------- ADD TASK ----------------
@@ -156,7 +158,13 @@ elif filter_option == "Done":
 tasks = c.execute(query).fetchall()
 
 # ---------------- DISPLAY TASKS ----------------
-st.markdown("### 📋 Your Tasks")
+st.markdown(
+    "<h3 style='text-align:center; color:#6d28d9; font-weight:600;'>📋 Today’s Tasks</h3>",
+    unsafe_allow_html=True
+)
+
+# Wrap all tasks in outer card
+st.markdown("<div class='outer-card'>", unsafe_allow_html=True)
 
 for task_id, task_text, done, priority in tasks:
 
@@ -194,6 +202,11 @@ for task_id, task_text, done, priority in tasks:
             c.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
             conn.commit()
             st.rerun()
+
+# Close outer card div
+st.markdown("</div>", unsafe_allow_html=True)
+
+
 
 
 
