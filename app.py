@@ -4,104 +4,72 @@ import sqlite3
 # ---------------- PAGE SETUP ----------------
 st.set_page_config(
     page_title="To-Do App",
-    page_icon="💜",
+    page_icon="✅",
     layout="centered"
 )
 
-# ---------------- CSS (FONTS + ANIMATIONS + CARDS) ----------------
+# ---------------- BOOTSTRAP ----------------
+st.markdown("""
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+""", unsafe_allow_html=True)
+
+# ---------------- CSS (BEAUTIFUL UI + GLASSMORPHISM) ----------------
 st.markdown("""
 <style>
-/* Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Playfair+Display:wght@600&display=swap');
-
-/* Full background */
-html, body, [class*="stApp"] {
-    background-color: #f3e8ff;
-    font-family: 'Poppins', sans-serif;
+/* Full page background */
+body {
+    background-color: #d8b4fe;  /* light purple */
 }
 
-/* Main title */
-h1 {
-    font-family: 'Playfair Display', serif;
-    color: #d946ef;
-    text-align: center;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    animation: fadeDown 0.8s ease;
-}
-
-/* Subtitle */
-p {
-    text-align: center;
-    color: #6b7280;
-    font-weight: 500;
-    letter-spacing: 0.3px;
-    animation: fadeDown 1s ease;
-}
-
-/* Outer card for all tasks */
-.outer-card {
-    background-color: #ffffff;
+/* Glassmorphism card */
+.app-card {
+    background: rgba(255, 255, 255, 0.1);  /* semi-transparent */
+    backdrop-filter: blur(10px);           /* blur background */
+    -webkit-backdrop-filter: blur(10px);   /* Safari support */
+    border-radius: 20px;
     padding: 30px;
-    border-radius: 25px;
-    box-shadow: 0 12px 25px rgba(109,40,217,0.15);
-    margin-bottom: 25px;
-    animation: fadeUp 0.5s ease;
+    margin: 20px auto;
+    max-width: 700px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
 }
 
-/* Individual task card */
+/* Responsive for mobile */
+@media (max-width: 768px) {
+    .app-card {
+        margin: 10px;
+        padding: 20px;
+    }
+}
+
+/* Task styling inside card */
 .task {
-    background: #f9f7ff;
-    padding: 14px 18px;
-    border-radius: 16px;
-    margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 6px 15px rgba(109,40,217,0.08);
-    animation: fadeUp 0.5s ease;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-    font-weight: 500;
-    letter-spacing: 0.2px;
+    transition: 0.3s;
 }
-
 .task:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 25px rgba(109,40,217,0.2);
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
 }
 
-/* Done task */
+/* Stylish fonts */
+h1, h2, h3 {
+    font-family: "Playfair Display", serif;
+    font-weight: 700;
+}
+
 .done {
-    color: #9ca3af;
+    color: gray;
     text-decoration: line-through;
-    font-weight: 500;
 }
-
-/* Priority badges */
-.badge-high { color: #dc2626; font-weight: 600; }
-.badge-medium { color: #ca8a04; font-weight: 600; }
-.badge-low { color: #16a34a; font-weight: 600; }
-
-/* Button animation */
-button {
-    font-family: 'Poppins', sans-serif !important;
-    font-weight: 500 !important;
-    transition: all 0.2s ease !important;
-}
-button:hover {
-    transform: scale(1.05);
-}
-
-/* Animations */
-@keyframes fadeUp {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
+.badge-high { color: #ef4444; font-weight: bold; }
+.badge-medium { color: #facc15; font-weight: bold; }
+.badge-low { color: #22c55e; font-weight: bold; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -119,9 +87,12 @@ CREATE TABLE IF NOT EXISTS tasks (
 """)
 conn.commit()
 
+# ---------------- WRAP CONTENT IN GLASSMORPHIC CARD ----------------
+st.markdown('<div class="app-card">', unsafe_allow_html=True)
+
 # ---------------- TITLE ----------------
 st.markdown(
-    "<h1 style='color:#d946ef; font-family: \"Playfair Display\", serif;'>My To-Do App</h1>",
+    "<h1 style='color:#d946ef; font-family: \"Playfair Display\", serif; text-align:center;'>My To-Do App</h1>",
     unsafe_allow_html=True
 )
 st.caption("Organize your day with clarity")
@@ -158,13 +129,7 @@ elif filter_option == "Done":
 tasks = c.execute(query).fetchall()
 
 # ---------------- DISPLAY TASKS ----------------
-st.markdown(
-    "<h3 style='text-align:center; color:#6d28d9; font-weight:600;'>📋 Today’s Tasks</h3>",
-    unsafe_allow_html=True
-)
-
-# Wrap all tasks in outer card
-st.markdown("<div class='outer-card'>", unsafe_allow_html=True)
+st.markdown("### 📋 Your Tasks")
 
 for task_id, task_text, done, priority in tasks:
 
@@ -203,8 +168,9 @@ for task_id, task_text, done, priority in tasks:
             conn.commit()
             st.rerun()
 
-# Close outer card div
-st.markdown("</div>", unsafe_allow_html=True)
+# ---------------- END OF CARD ----------------
+st.markdown('</div>', unsafe_allow_html=True)
+
 
 
 
